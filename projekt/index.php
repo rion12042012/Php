@@ -2,44 +2,8 @@
 <?php
 include 'config.php';
 
-// Merr nga një produkt për secilën kategori
-$menuProducts = [];
-
-$categories = [
-    'Matcha' => '🍵 Matcha',
-    'Coffee' => '☕ Coffee',
-    'Cake' => '🍰 Cakes'
-];
-
-foreach ($categories as $category => $title) {
-
-    if ($category == 'Cake') {
-        $stmt = mysqli_prepare($conn,
-            "SELECT * FROM products
-             WHERE category IN ('Cake', 'Dessert')
-             ORDER BY id DESC LIMIT 1"
-        );
-        mysqli_stmt_execute($stmt);
-    } else {
-        $stmt = mysqli_prepare($conn,
-            "SELECT * FROM products
-             WHERE category = ?
-             ORDER BY id DESC LIMIT 1"
-        );
-
-        mysqli_stmt_bind_param($stmt, "s", $category);
-        mysqli_stmt_execute($stmt);
-    }
-
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($row = mysqli_fetch_assoc($result)) {
-        $row['menu_title'] = $title;
-        $menuProducts[] = $row;
-    }
-
-    mysqli_stmt_close($stmt);
-}
+// Merr te gjitha produktet nga databaza
+$result = mysqli_query($conn, "SELECT * FROM products ORDER BY category, name");
 ?>
 
 <!DOCTYPE html>
@@ -238,7 +202,7 @@ Reserve a Table
 </section>
 
 
-<!-- SPECIAL MENU -->
+<!-- COMPLETE MENU -->
 
 <div class="container menu-section" id="menu">
 
@@ -247,16 +211,16 @@ Reserve a Table
 <h2>Our Special Menu ☕</h2>
 
 <p>
-Discover our delicious Matcha, Coffee and Homemade Cakes.
+Discover our delicious Coffee, Matcha, Desserts and Bakery.
 </p>
 
 </div>
 
 <div class="row g-4">
 
-<?php if (count($menuProducts) > 0): ?>
+<?php if (mysqli_num_rows($result) > 0): ?>
 
-<?php foreach ($menuProducts as $row): ?>
+<?php while ($row = mysqli_fetch_assoc($result)): ?>
 
 <div class="col-lg-4 col-md-6">
 
@@ -265,12 +229,13 @@ Discover our delicious Matcha, Coffee and Homemade Cakes.
 <img
 src="<?= htmlspecialchars($row['image']) ?>"
 alt="<?= htmlspecialchars($row['name']) ?>"
+loading="lazy"
 >
 
 <div class="product-info">
 
 <small class="text-secondary">
-<?= htmlspecialchars($row['menu_title']) ?>
+<?= htmlspecialchars($row['category']) ?>
 </small>
 
 <h5>
@@ -301,7 +266,7 @@ Order Now
 
 </div>
 
-<?php endforeach; ?>
+<?php endwhile; ?>
 
 <?php else: ?>
 
@@ -314,6 +279,37 @@ Order Now
 </div>
 
 </div>
+
+
+<!-- RESERVATION SECTION -->
+<section class="reservation-section">
+    <div class="reservation-container">
+
+        <div class="reservation-info">
+            <span class="category">THE MINT COFFEE</span>
+
+            <h2>Your Perfect Coffee Moment Starts Here</h2>
+
+            <p>
+                Enjoy a relaxing atmosphere, delicious coffee
+                and sweet moments with the people you love.
+                Reserve your table today!
+            </p>
+
+            <a href="reservation.php" class="btn-coffee">
+                Reserve a Table →
+            </a>
+        </div>
+
+        <div class="reservation-image">
+            <img
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1000"
+                alt="Beautiful coffee shop interior">
+        </div>
+
+    </div>
+</section>
+
 
 
 <!-- FOOTER -->
