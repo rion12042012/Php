@@ -1,12 +1,25 @@
 
-
 <?php
-$conn = mysqli_connect("localhost", "root", "", "mint_coffee");
 
-if (!$conn) {
-    die("Database connection failed: " . mysqli_connect_error());
+$host = "localhost";
+$username = "root";
+$password = "";
+$database = "mint_coffee";
+
+// Krijo lidhjen me databazen
+$conn = new mysqli(
+    $host,
+    $username,
+    $password,
+    $database
+);
+
+// Kontrollo lidhjen
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
 }
 
-mysqli_set_charset($conn, "utf8mb4");
-?>
+// UTF-8 support
+$conn->set_charset("utf8mb4");
 
+?>
